@@ -1,0 +1,282 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{SPLIT LAYOUT (2026-12-25)}\label{split-layout-2026-12-25}
+
+This project was split into three independent sibling repositories. Old path in the monolith -\textgreater{} new place:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Old path & New repo / path \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+CMakeLists.txt, LICENSE, ESSENCE.tex, include/, src/, instrumentos/\emph{/(}.cc,*.hh) & src\_MusicCreator (same path) \\
+tools/nava/main.cc, CMakePresets.json & test\_MusicCreator (same path; the CLI is a developer tool) \\
+tests/, examples/, assets/lacrimosa\_andre.musicxml & test\_MusicCreator (same path) \\
+instrumentos/\emph{/oraculo.py, tools/ (oraculo\_}, modulador/, medidas/, transcripcion/, armonia/, versiones.py, fragmento.py, probar\_matrix.py, empaquetar.py) & test\_MusicCreator (same path) \\
+docs/, cronologia.*, discrepancias.csv, archivo\_retirado/, assets/README.tex, reference/README.tex, CLAUDE.md, tools/cierre.py & doc\_MusicCreator (same path) \\
+\end{longtable}
+}
+
+Build and run everything: \texttt{cmake\ -S\ test\_MusicCreator\ -B\ build\ -G\ Ninja\ \&\&\ ninja\ -C\ build\ \&\&\ ctest\ -\/-test-dir\ build}
+(variables MAC\_SRC\_DIR / MAC\_DOC\_DIR). The rest of this file keeps the old paths (historical); scripts under tools/ and docs/
+still assume the monolith layout (run them from a merged checkout) and were not adapted.
+
+\section{CLAUDE.md}\label{claudemd}
+
+Project: \textbf{musicAudioCreator}, a from-scratch way to create electronic music
+(precise timeline, DSD output, "infinite quality" audio, a LaTeX book that
+reinvents notation, pure C++ standard library, Linux only for now).
+Status (2026-12-16): the core (exact rationals, .nava parser, stereo renderer, WAV, \texttt{nava} tool,
+C adapter) is built and tested; Mozart bars 1-8 are in
+\texttt{examples/lacrimosa/v1-fiel.nava} (frozen; VERSIONS SYSTEM, author msg 29: never overwrite a version, add a new one with \texttt{tools/versiones.py\ nueva}; list in \texttt{examples/\textless{}piece\textgreater{}/versiones.lista}), generated from the verified MusicXML (author has not heard it yet); Matrix\_Player decodes \texttt{.nava} locally. Next: the author listens. HANDOFF to a new chat (UPDATED 2026-12-17, msgs 84-85): read item 18 below, then \texttt{docs/01\_handoff.tex}, last section "CIERRE DE LA SESION y como continuar" and its subsection "Texto de arranque" (paste-ready prompt). Phases 0-4 are done; open decisions belong to the author (-\/-rejilla accept/reject, Dd kernel \textgreater{} 0, deferred list, listening). Nothing is committed. Msgs 86-88 (2026-12-17): audiophile review (\texttt{docs/01} "Revision de calidad audiofila" and the next section). DONE (msg 88): DSF last block filled with real loop output, integer-PCM gain from the CONTINUOUS peak, TPDF dither up to 20 bits (\texttt{-\/-dither\ si\textbar{}no}), \texttt{-\/-rejilla} REMOVED (record in \texttt{archivo\_retirado/rejilla.cc.txt}; ignore older mentions of it below). OPEN: band-edge jumps measured (\texttt{tools/medidas/saltos\_de\_banda.cc}), author asked about a smooth band edge; Msg 89 answered it: fidelity rules and Claude decides (band edge = whatever MEASURES closest to the ideal curve through a perfect low-pass; DSD/kernel \textgreater{} 0: harmonics until below declared precision). Author\textquotesingle s method: first a faithful reference export regardless of time (certified rounding), then optimizations that give the SAME BITS one by one (SHA-256 equal) or fall back; msg 90: the faithful DSD reference comes FIRST; no draft mode (CD is just a faithful 16/44.1 export); ANY optimization that changes a bit is abhorrent and gets deleted (today: \texttt{-\/-gpu-rapido}, GPU double-single, interpolated anchor tables, unless made identical). THE RELEASE GOAL is \texttt{docs/21\_meta\_lanzamiento.tex} (paste-ready \texttt{/goal} text, 9 conditions): read it first. \textbf{Msg 91: the /goal is ACTIVE. Phase 1 DONE in code (2026-12-17, \texttt{docs/22}): \texttt{nava\ exportar\ -\/-dsd} uses ONLY the faithful reference \texttt{ReferenceDsd} (\texttt{src/reference.cc}; complete function in closed form \texttt{SynthTone::complete\_dd}, Dd integral, certified rounding; uncertifiable values (exact 0 by symmetry) are declared, not fatal; independent oracle \texttt{tools/oraculo\_referencia.py}, 111/111 at DSD64/128/256), resumable work file \texttt{base.dsdN.trabajo} keyed by own SHA-256 (\texttt{src/sha256.cc}), \texttt{-\/-gpu-rapido} deleted, \texttt{-\/-gpu}/\texttt{-\/-banda} PCM only. It is SLOW (hours per piece). Next: faithful v1/v3 exports with hashes (v1 DSD64 started in \texttt{salidas/referencia/}), then phase 2 (faithful PCM), phase 3 (same-bit optimizations). LESSON: a declared error bound must include the phase uncertainty at wave jumps (amplified by fs/f); measured against the oracle before trusting it.} \textbf{Phase 2 DONE in code (2026-12-17, \texttt{docs/23}): \texttt{-\/-pcm} uses ONLY the faithful \texttt{ReferencePcm} (complete function through a Kaiser-windowed sinc at fs/2, beta 30, +-20000 samples, chosen by MEASURING against brute force with \texttt{tools/medidas/borde\_de\_banda.cc}: old path was -99 dBFS off the ideal; Taylor moments in Dd times exact kernel coefficients; certified rounding to the grid; file starts N samples BEFORE time 0 (filter echoes kept); resumable work file per rate \texttt{base.pcm-RATE.trabajo}; f64 values at or below about -166 dBFS may be uncertified and are declared). GPU double-single, anchor tables, \texttt{-\/-gpu}, \texttt{-\/-banda}, \texttt{-\/-nucleo-pcm} DELETED (record in \texttt{archivo\_retirado/gpu\_doble\_simple/}). DSD queue \texttt{salidas/referencia/cola.sh} (v3 DSD64 then v1/v3 DSD128/256; hashes in \texttt{salidas/referencia/huellas.txt}; v1 DSD64 = ee40d52e...). Next: phase 3 (same-bit speedups), phase 4 (DFF, DXD preset).} \textbf{2026-12-18: phases 4 (DFF, -\/-dxd, Matrix\_Player probe \texttt{tools/probar\_matrix.py}), 7 (CALIDAD/ESTIMADO before exporting) and 8 (\texttt{tools/empaquetar.py}, .tar.zst tested in bwrap) DONE; ninja check passes debug+release. Msg 92: PHASE 6 (playback) POSTPONED by the author, do not work on it now. Next: phase 3 when the DSD queue frees the CPU, then final faithful exports + hashes.} \textbf{2026-12-19 (msgs 101-102): the \texttt{.brava} file (\texttt{docs/24\_brava.tex}, name chosen by the author): certified values before rounding, computed in parts on one or many computers and joined with the SAME bits (\texttt{nava\ brava\ {[}-\/-parte\ K/N{]}}, \texttt{nava\ exportar\ -\/-brava}, \texttt{-\/-guardar-brava}, \texttt{nava\ info\ x.brava}; old \texttt{.trabajo} imported bit for bit; \texttt{src/brava.cc}, \texttt{tests/brava\_test.cc}). Roadmap: B1 DONE; B2 (own correctly rounded math so any machine gives the same bytes; libm differs across glibc/CPUs), O (same-bit optimizations = phase 3), C (community) each presented to the author first.} \textbf{Msg 103 (2026-12-19, \texttt{/goal\ Terminar\ todas\ las\ etapas}): B2, O and C DONE (\texttt{docs/24} sections B2, O, C). B2: \texttt{nava::fm} (\texttt{src/fmath.cc}) correctly rounded with only IEEE basic ops; std::sin/exp/log/pow... FORBIDDEN in \texttt{src/} (guardian in \texttt{tests/fmath\_test.cc}); certified values unchanged (6 real parts byte-identical); each .brava records \texttt{fm-1}. O: only same-operations-same-order changes (inline Dd with Dekker two\_prod, per-interval constants in \texttt{src/reference.cc}, 4-lane PCM combine with per-lane select, PCM superblock 64 with parts still cut every 32 chunks): byte-identical (also v3 PCM), DSD 3.7-12.6x, PCM 1.5-1.9x; FFT convolution and precision on demand REJECTED (would change bytes of uncertified values). C: \texttt{nava\ coordinar} / \texttt{nava\ ayudar} / \texttt{nava\ verificar} (\texttt{src/comunidad.cc}, own POSIX sockets, port 7737), acceptance by C identical copies from different helpers + random spot check, coordinator execs the normal export at the end; \texttt{prestar.sh} in the package. Pending only with the author: the long v1 DSD64 check (ee40d52e), internet rendezvous, encryption.} \textbf{Msgs 105-109 (2026-12-19, \texttt{docs/25}): TWO PATHS AND A WALL. \texttt{nava\ renderizar\ -\/-sin-precision} (marked preview: \texttt{.sin-precision} in the name, LIST/INFO mark inside, \texttt{nava\ info\ x.wav}; old name \texttt{render}) and \texttt{-\/-con-precision} (= \texttt{nava\ exportar}); one is REQUIRED. Libraries \texttt{nava\_preciso} (src/) and \texttt{nava\_sin\_precision} (\texttt{src/sin\_precision/}: Sampler, render, \texttt{synthesis\_rapida.cc}, nava\_c); \texttt{nava\_muro} (shared copy of the precise objects, \texttt{-Wl,-\/-no-undefined}) STOPS THE BUILD if precise code calls preview code; guard \texttt{tests/muro\_test.cc}. NEVER put preview code in src/ or call it from the precise path (author: "lo ultimo que yo quisiera"). The integer-PCM inter-sample peak now comes only from the certified samples (rigorous bound, deterministic). Msg 111: \texttt{nava\ auditar} DISCARDED (would cost as much as exporting; joining already checks SHA-256 per chunk; spot check exists). Next (author decides): careful review of the precise path + the author\textquotesingle s own changes (commits c4909b1, ba717c6). Nothing committed.} \textbf{2026-12-20 (msgs 113-127, \texttt{/goal} of msg 125, \texttt{docs/26}): DIGITAL INSTRUMENTS, not simulated (author: perfect harmonics n f, any pitch, never menus of questions: prose only, also in \textasciitilde/.claude/CLAUDE.md). \texttt{instrumentos/\{organo,piano,viola\}/} each with its own code (nothing shared, msg 115): data header, format reader, \texttt{preciso/} (double-double, inside nava\_preciso and the wall) and \texttt{sin\_precision/} (double, preview), and an independent oracle \texttt{oraculo.py} (Python decimal, partial sums, own quadrature). Seam: \texttt{src/instrumento.hh} (VozPrecisa: inicio, fin, exact corners, valor) walked by \texttt{src/reference.cc}; preview seam \texttt{src/sin\_precision/instrumento\_rapido.hh} used by \texttt{render()}. Infinite series in closed form with brightness rho; the piano\textquotesingle s per-partial decay is linear in n so the series stays closed; pedals are piecewise-linear lines (damper integral exact, halo ODE exact; halo = pi\^{}2/6 - 1 of an infinite piano); piano notes end at -400 dBFS (multiple of 1/1024 s, nava::fm). \texttt{tests/instrumentos\_test.cc}: oracles 1e-29..1e-31, rate guardian identical in both paths, preview vs precise \textless1e-11. Versions v4-viola-organo, v5-piano (\texttt{tools/transcripcion/lacrimosa\_instrumentos.py}). Msg 127: precise exports of whole pieces take hours: only SHORT excerpts in basic formats (\texttt{tools/fragmento.py}, \texttt{salidas/con-precision/}); the whole pieces wait for a night (author). Next: choir (vowels) and clean electric guitar are only sketched. v6-completa added (msg 131). Msgs 132-138: side LAB \texttt{laboratorio/} (git-ignored, one uv env per external tool: Demucs, dettato, Basic Pitch, MuScriptor large waiting for the author\textquotesingle s HF login) transcribes and re-arranges Sad Eyes (\texttt{analizar.py}, \texttt{mozart\_digital.py}, 135 bpm exact grid); only \texttt{tools/transcripcion/midi\_a\_nava.py} lives in the project; never ship lab content. Msg 144: the organ did not fit Sad Eyes; research and an instrument PROPOSAL (sinte, golpe, ruido, espacio, voz; author decides) in \texttt{docs/27\_crystal\_castles/}; lab version E (\texttt{crystal\_sintes.py}) uses viola saws + sine bass. Msg 145: the author asked if an "ideal analog synth" fits the infinite master: simulated analog does NOT (drift, saturation, ODE filters), the IDEAL oscillator does: \texttt{instrumentos/sinte/} (\texttt{docs/28}; saw, pulse with moving width, square, sine; brightness = closed-form filter up to 0.98; unison 1/sqrt(N); sine sub; ADSR that never jumps; exact glide/vibrato; oracle 5.8e-30; resonance fits in closed form but is not built). Lab version F \texttt{crystal\_sinte.py} (all synths = sinte, no organ; bands within 0.7 dB of the original; \texttt{medir\_mezcla.py}). Voice instrument: later (msg 145). BEFORE CLOSING ANY SESSION remind the author: overnight full debug check + all precise exports (msg 143). Msg 149: the author DISCARDED Sad Eyes B-F and keeps A (organ); version G \texttt{organo\_fiel.py} (\texttt{docs/29}): A\textquotesingle s odd pitch was the bass \texttt{tapada:16} (its 1.5f fifth as loud as the note); bass \texttt{principal:8:0:0.47,flauta:16:-4:0}, synths \texttt{principal:8:0:0.45}, drums from the real drum stem with sinte (tonal hats), no voice; harmony 0.94. Open with the author: listen to G; trim docs/28\textquotesingle s verdict table (msg 146).}
+
+\subsection{GUIDING PRINCIPLE (indisputable; author\textquotesingle s msgs 35-36) - above everything else}\label{guiding-principle-indisputable-authors-msgs-35-36---above-everything-else}
+
+\textbf{This project makes a MASTER OF INFINITE QUALITY.} The music is a continuous function (the \texttt{.nava});
+every export (PCM, DXD, DSD) is only a \emph{sample} of it, at the maximum real quality its format supports; the
+ceiling is the format\textquotesingle s, never the engine\textquotesingle s. Nothing in the core may be limited to one format (no
+fixed-rate-PCM tricks such as PolyBLEP by default). Release is blocked until: float32/float64 + DXD export,
+native DSD export, and a robust path to the device. \textbf{DSD is native only: NEVER convert DXD (or any PCM) to DSD, in this project, ever (msg 37).} Compute is
+Vulkan (CPU renderer = test oracle only); hardware limits are accepted but must be WARNED clearly in the program and in the
+LaTeX manual (\texttt{docs/13}); target \textgreater= 1:1 render speed. Rules: \texttt{docs/11\_principio\_rector.tex}; PLAN and milestones (read
+before writing code): \texttt{docs/12\_plan\_maestro.tex}. Author policies (msg 39, in \texttt{docs/11}): prefer MORE information than less (no band cut at 20 kHz); never eliminate data: peaks handled by a constant, declared, reversible gain (never clip/compress); live preview in 4 quality tiers (draft CPU / medium / high / real GPU), pause with a visible notice on underrun; no lavapipe. vk\_compute and musicAudioCreator are AGPLv3 (msgs 39-40; LICENSE at root). DSD band/peak policy: author asked for a clearer explanation (msg 40), treat as PROPOSED not closed. The Vulkan compute engine is a SEPARATE reusable project, \texttt{../vk\_compute}
+(future git submodule; has its own CLAUDE.md and docs): audio kernels stay here, the generic engine lives there.
+
+\subsection{Read first}\label{read-first}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \texttt{docs/00\_original\_message.tex}: the author\textquotesingle s original message, verbatim (Spanish).
+\item
+  \texttt{docs/02\_mensajes\_del\_autor.tex}: every later message, verbatim, in order.
+\item
+  \texttt{docs/01\_handoff.tex}: requirements, decisions, open questions, process state.
+\item
+  \texttt{docs/03\_pendientes.tex}: future wishes that must not distract from today.
+\item
+  \texttt{docs/04\_diseno\_primer\_sonido.tex}: the approved design of the first step.
+\item
+  \texttt{docs/05\_mapa\_de\_ruta.tex}: creative-but-realistic roadmap (ideas, milestones).
+\item
+  \texttt{docs/07\_piedra\_angular.tex}: THE cornerstone (2026-12-16): everything that happened and exists, read it right after this file.
+\item
+  \texttt{docs/08\_linea\_de\_tiempo/}: the TIMELINE (author\textquotesingle s msg 17). Data lives in \texttt{generar.py}; run \texttt{python3\ -I\ generar.py} to regenerate \texttt{cronologia.tex/.csv}. Add every new event (and author message) there, with source and label.
+\item
+  \texttt{docs/06\_plan\_primer\_paso.tex}: the implementation plan; tasks 1-9 done, task 10 (listening) is the author\textquotesingle s.
+\item
+  \texttt{docs/09\_lectura\_andre.tex} + \texttt{assets/lacrimosa\_andre.musicxml} (2026-12-16): the André score fully read into MusicXML and verified by pixel measurement (the digital original; read it instead of the PDF). One doubtful note left (tenor bar 6, in red). Corrections vs the old table are listed in the .tex.
+\item
+  \texttt{docs/11\_principio\_rector.tex} (THE guiding principle, release criteria, native DSD/Vulkan plan).
+\item
+  \texttt{docs/10\_diseno\_sintesis.tex} (2026-12-16): electronic synthesis, \texttt{.nava} format version 1 (\texttt{NAVA\ 1}: \texttt{onda}, \texttt{unison}, \texttt{sub}, \texttt{filtro}, \texttt{distorsion}, \texttt{lfo}, \texttt{curva}). Piece versions: v1-fiel (frozen), v2-electronica; WAVs via \texttt{python3\ -I\ tools/versiones.py\ renderizar\ lacrimosa}.
+\item
+  \texttt{docs/15\_discusion\_formato\_distribucion.tex} (2026-12-16): open discussion the author wants to take to Opus (is there a pure distribution format for the infinite-quality master? why 1-bit modulators push noise up; what to measure). Read it before touching DSD/modulator work.
+\item
+  \texttt{docs/16\_plan\_modulador\_integral\_exacta.tex} (2026-12-16, msgs 54-56): THE plan for native DSD from the exact function (exact-integral modulator, look-ahead, stages E0-E6 + R), theoretical DSD64-1024 comparison (\texttt{python3\ -I\ tools/modulador/teoria\_ntf.py}; all THEORETICAL; it is information for the export warning, NOT a project reference rate: msg 57 rejected my "DSD512 as reference"). Msgs 56-57: eradicate every per-sample computation (PolyBLEP, discrete filter, 4x+FIR distortion, per-sample noise); v2-electronica stays frozen, a NEW version (v3) uses the continuous blocks; show the author the concrete stage-R design before coding.
+\item
+  \texttt{docs/17\_resultados\_modulador.tex} (2026-12-16, msg 58): MEASURED results of stages E1-E4 of \texttt{docs/16} (code in \texttt{tools/modulador/}: \texttt{medir.py}, \texttt{modular.py}, \texttt{integral.py}, \texttt{busqueda.py}; raw output in \texttt{tools/modulador/resultados/}). Sections 6.1-6.7 are the post-review improvements (long stability runs, max\textbar H\textbar{} trade-off, H realized in DSD512/1024: use the sections cascade, idle tones). Stages R and E5 are NOT done: they need the author\textquotesingle s approval first (present the concrete design before coding R). Msg 66 (provisional decision): DSD stays the main export, aimed at 0-20 kHz; NOT a final method nor aligned with the philosophy; open goal: find one that is (docs/17 sec. 10, docs/03).
+\item
+  \texttt{docs/18\_ruta\_continua.tex} (2026-12-17, msgs 69-70): audit of the code against the continuity rule and the ROUTE (A1, A2, E5, R4, R, E6). The sample-by-sample synthesis (\texttt{src/synth.cc}) was REMOVED (record copy in \texttt{archivo\_retirado/}); \texttt{distorsion} and \texttt{onda=ruido} are rejected by the parser; synthesis tones are silent with a warning until redefined continuous; v2 is a frozen record the program no longer reads. Guardian test: two export rates give the same function. Open questions P1-P3 for the author.
+\item
+  \texttt{docs/19\_registro\_de\_decisiones.tex} (msg 74): who decided what (author vs Claude, reversible). The author wants authorship: ALWAYS tell them what was decided and what comes next BEFORE starting a new phase; ask only non-obvious questions, deduce the obvious ones and report them.
+\item
+  \textbf{Phase 2 DONE (msg 80, \texttt{/goal}):} \texttt{nava\ exportar\ file.nava\ -o\ base\ {[}-\/-dsd\ N{]}...\ {[}-\/-pcm\ BITS@HZ{]}...} exports native DSD (any N x 44100 Hz, DSD128 default) and PCM (any integer width, f32/f64, any rate) with an info report; DSD loop in C++ (\texttt{src/dsd.cc}, bit-identical to \texttt{tools/modulador/modular.py}), exact-integral sampler (\texttt{src/sampler.cc}), WAV writer that NEVER clips (\texttt{src/wav.cc}), exporter with declared constant gain (\texttt{src/export.cc}). First Lacrimosa exports in \texttt{salidas/lacrimosa-v1-fiel/} (gitignored); measured in \texttt{docs/17} sec. 13. Use the release build for speed: \texttt{cmake\ -\/-preset\ linux-release\ \&\&\ ninja\ -C\ build/linux\_release\ nava}. Next: phase 3, then 4 (\texttt{docs/18} RUTA DEFINITIVA).
+\item
+  \textbf{Phases 3 and 4 DONE (msgs 80-82):} continuous synthesis blocks (\texttt{docs/20}, \texttt{src/synthesis.cc}), v3-continua registered, precision ladder (\texttt{include/nava/precision.hh}: own double-double and arbitrary precision, validated 3e-32). GPU (msg 81: double-single): \texttt{shaders/synth\_harm.comp}, \texttt{src/gpu\_synth.cc}, \texttt{nava\ exportar\ -\/-gpu}, validated 2.5e-13 vs CPU. \textbf{\textgreater= 1:1 MET in DSD64}: v3 DSD64 went 2204 s -\textgreater{} 29-34 s (0.73-0.85x the music, 3 runs, identical bits) with \texttt{-\/-gpu}, 86 s CPU-only; DSD128 is 69.7 s (1.75x, NOT met, the export report warns). The real limits (measured, \texttt{docs/18}): the CPU (record/table preparation, \textasciitilde540 ns per record), not the GPU; plus FALSE SHARING between the left/right modulators (fixed with \texttt{alignas(64)} inline state; lesson: a single-thread microbenchmark cannot see it, time inside the real pipeline). Pipeline: \texttt{Sampler::eval\_begin/eval\_end}, block b+2 is submitted while b+1 computes and b is modulated. \texttt{-\/-gpu-rapido} (fp32 groups of 4, DSD64 only, -127..-139 dB) is opt-in and not recommended. \textbf{Double-double is connected to PCM wider than 53 bits} (\texttt{Sampler::eval\_precise}, \texttt{WavWriter::write\_precise}; classic tones at kernel 0; validated against a 256-bit oracle at 1e-32, \texttt{tests/pcm\_precise\_test.cc}); continuous synthesis is covered too since msg 83 (\texttt{SynthTone::value\_dd}, \texttt{src/synthesis\_dd.cc}; independent 90-digit oracle \texttt{tools/oraculo\_sintesis.py} + \texttt{tests/synth\_dd\_test.cc} at 1.2e-29; whole v3 as 64-bit PCM in 77 s); only kernel \textgreater{} 0 still computes in 53 bits with a warning. DSD128 is a HARDWARE LIMIT of the chosen method (measured with nvidia-smi: GPU busy \textasciitilde39 s of 67.8 s, i.e. \textasciitilde the music length; CPU record prep \textasciitilde52 s of work; moving prep to the GPU would ADD GPU work, so it is not the way). The way past it is a different method, option 3 of msg 81 (evaluate the kernel-integrated function on a grid of its own set by the export band and interpolate to each bit), which the author did NOT pick (asked, wanted to clarify): Claude added it as an OPT-IN, reversible \texttt{-\/-rejilla} (default path untouched, bit-identical): DSD128 \texttt{-\/-rejilla\ -\/-gpu} 34.2-34.6 s for 39.8 s of music (0.86x, \textbf{1:1 MET}; 73.3 s default), same bits in two runs; function error vs exact per-bit 7.1e-9 (-160 dB of peak) over 40 windows (\texttt{NAVA\_GRID\_SCAN=1\ build/linux\_release/nava\_grid\_test}; \texttt{ninja\ check} runs a short one declaring 5e-8). LESSON: 5 windows said 3e-7, 40 said 4.6e-6 (-104 dB) until the STEPS of the harmonic count under the band (vibrato crossing the export band, \texttt{SynthTone::band\_steps}) were made exact; never declare an error from a short sample. in-band noise of a DSD exported with \texttt{-\/-rejilla} MEASURED = same as exact within 0.3 dB (DSD128 0-20 kHz -168..-181 dB; \texttt{tools/modulador/resultados/lacrimosa\_dsd128\_*.txt}); NOT measured: error over every bit, the listening; anchors 1/1024 s only inside that mode (changing the default path by 4e-9 for 10 \% time was rejected). The author may reject it (row in \texttt{docs/19}; remove the option, nothing else changes). \textbf{SESSION CLOSED (msg 84): read the last section of \texttt{docs/01} ("CIERRE DE LA SESION y como continuar"); what remains (accept/reject \texttt{-\/-rejilla}, Dd for kernel \textgreater{} 0, deferred list, the listening) belongs to the author, so the Stop goal hook will keep saying "unmet"; that is not unfinished phase work.} The author (msg 83) asked Claude to choose from what was already said: DSD128 limit ACCEPTED and warned (msg 37), double-double in continuous synthesis DONE (msgs 75-78). Next (author decides): kernel \textgreater{} 0 in double-double, the deferred list (continuous noise, DFF, live player, "pieza de metal", multiplatform). Gotchas: an \texttt{a*b+c} the driver may fuse breaks double-single (keep products unnormalised, see the shader comment); GPU timings on this laptop drift up to 30\%, compare variants interleaved.
+\end{enumerate}
+
+\subsection{Rules}\label{rules}
+
+\begin{itemize}
+\item
+  \textbf{REVIEW EVERYTHING BEFORE ANSWERING (author\textquotesingle s msg 78, permanent).} Before answering or proposing, re-read what is already said on the topic: \texttt{docs/02} (grep the relevant messages), \texttt{docs/01} ("Ya respondido"), \texttt{docs/19}, \texttt{docs/11}, memory. The author is tired of repeating himself; never ask what he already answered, never ask for permission he already gave (msg 73 ordered phases 1-4 in order, continuously). Export scenario (settled): any PCM bit depth and rate, any DSD rate, native, no ceiling.
+\item
+  \textbf{Terminology (author\textquotesingle s msg 67, permanent):} never write "human"/"humano" for the listener; write \emph{Homo sapiens sapiens}.
+\item
+  \textbf{Automatic discard of finite-by-conception ideas (author\textquotesingle s msg 69, permanent).} \texttt{distorsion} (all types), PolyBLEP, discrete filters, oversampling+FIR and per-sample noise are ERADICATED. Any block/effect whose DEFINITION uses a finite set of values, a step, a grid, a clip/limit or a bit depth is discarded at once, never proposed again; only continuous functions of time and amplitude are admitted (\texttt{docs/11}). Continuous = infinitely many values in a range; discrete = finite/separated. \textbf{Msg 75 (the deciding criterion): not mathematical continuity but "the master never limits what can be exported"; ask of every definition: does it allow export at ANY band, rate and precision, no ceiling? If it imposes one (e.g. noise only up to 96 kHz) it is useless and discarded. Saw/square are valid (infinite information). Only time may limit. Finite values are fine only in the exported file.}
+\item
+  \textbf{EVERYTHING CONTINUOUS, NOTHING DISCRETE (author\textquotesingle s msg 57, permanent; "GUARDA ESO").} Every block that makes or
+  shapes sound is DEFINED as a continuous function of time: no sample grid anywhere in the definition (no PolyBLEP,
+  discrete filters, oversampling+FIR, per-sample noise, random values at an internal rate). Discrete exists only in
+  the exported file. Prefer exact closed forms; where none exists, solve the same continuous definition numerically
+  with a declared tolerance on a grid of its own that never depends on the export rate. Exact rational times and
+  pitches are not samples. Details: \texttt{docs/11} ("Regla de continuidad"), \texttt{docs/16} section 3.
+\item
+  \textbf{No reference rate or format (msg 57).} The master is the function; whoever exports chooses; the audio engine
+  plays the device\textquotesingle s maximum. Rate tables are information for the export warning, never a project recommendation.
+\item
+  \textbf{Audiophile quality, all inside the program (author\textquotesingle s msg 34, permanent).} No normalization, limiting,
+  compression or any dynamic-range reduction: overshooting full scale is allowed ("no me importa si
+  sangra"); since msg 68 these are PROHIBITED, not even as options (only a constant, declared, reversible gain per piece, never above 0 dB). No external dependency, and avoid leaning on named
+  third-party techniques (e.g. PolyBLEP): derive and write own. Audit status in \texttt{docs/10}.
+\item
+  \textbf{Document every step by default (author\textquotesingle s msg 31, permanent).} At the end of ANY step, without being
+  asked: (1) save the author\textquotesingle s message verbatim in \texttt{docs/02}; (2) add the events (with source) to
+  \texttt{docs/08\_linea\_de\_tiempo/generar.py} and regenerate; (3) update whatever changed among
+  \texttt{docs/01\_handoff.tex} (traspaso), \texttt{07\_piedra\_angular}, \texttt{03\_pendientes}, \texttt{05\_mapa\_de\_ruta}, this file;
+  (4) run \texttt{python3\ -I\ tools/cierre.py} and fix every warning. \textbf{Never invent a time}: take it from
+  \texttt{date\ -u\ +\%Y-\%m-\%dT\%H:\%M:\%SZ} or a file\textquotesingle s timestamp; mark approximate ones as such.
+\item
+  \textbf{Always reply in Spanish in this project.} This is a direct and permanent
+  order from the author (2026-12-16); it is very important to them.
+\item
+  \textbf{Save every new author message verbatim} at the end of
+  \texttt{docs/02\_mensajes\_del\_autor.tex}, so the original idea stays traceable. Put
+  decisions in \texttt{docs/01\_handoff.tex} and future wishes in \texttt{docs/03\_pendientes.tex}.
+\item
+  \textbf{Dates and times: ISO 8601, pure UTC with \texttt{Z}, no time-zone modifier, always and forever
+  (author\textquotesingle s msgs 19-20).} Format \texttt{YYYY-MM-DDThh:mm:ssZ}, e.g. \texttt{2026-12-16T04:34:13Z}; date only
+  \texttt{YYYY-MM-DD}. Never \texttt{+00:00}, never a written "UTC" label, never Lima or any other zone. Applies to
+  every doc, the timeline, handoff, commit messages and replies.
+\item
+  \textbf{Never ask what is already answered.} The author is bored by repeated
+  questions. Before asking, check \texttt{docs/01\_handoff.tex} (section "Ya
+  respondido"), the other docs and the author\textquotesingle s projects.
+\item
+  The source file type is \textbf{\texttt{.nava}}, the author\textquotesingle s own format (decided).
+\item
+  \textbf{Do not write a new audio engine, and do not include one here} (no
+  submodule, no copy): this project plays nothing. Matrix\_Player is the player
+  and the only app that carries \texttt{audio\_engine}
+  (\texttt{../Matrix\_Player/framework/audio\_engine}, a shared git submodule). Edit the
+  engine at its source to add a \texttt{.nava} decoder backend through its
+  \texttt{ae::Decoder} seam. Do not push or touch the shared repo remote without asking.
+\item
+  \texttt{.nava} is a \textbf{universal format, like SVG}: a few general pieces that
+  combine, never a catalog of one-off sounds. What matters most is that it
+  translates into sound, not that the file gets created.
+\item
+  \textbf{Stereo is native from the start} (left to right position per sound; more
+  spatial cues like inter-ear delay later). Never mono-first.
+\item
+  \textbf{DECIDED (author\textquotesingle s messages 13-14): only Mozart\textquotesingle s own bars 1-8 of the
+  \emph{Lacrimosa}, faithful (option A).} Source: \texttt{assets/} (Andre print, PDF pages
+  55-56; the Vienna manuscript, pages 71-72, as a cross-check). No Sussmayr
+  completion, no continuation of our own for now. The next bullet is the older
+  idea, kept as history.
+\item
+  First deliverable is real music, not a lone tone: the "weeping" passage near
+  the middle of Mozart\textquotesingle s \emph{Lacrimosa} (Requiem K. 626), where it calms, returns
+  stronger, weeps harder, then calms; transcribed faithfully, then reinterpreted.
+  The author will judge by ear whether the emotion carries over. Get the notes
+  from a public-domain score, never from memory as if faithful. Never call notes
+  faithful unless the author has heard and checked them.
+\item
+  \textbf{Design of the first step is APPROVED} (\texttt{docs/04\_diseno\_primer\_sonido.tex},
+  draft 2). Next: \texttt{superpowers:writing-plans} (plan written as \texttt{.tex}), find the
+  notes, create the structure and a git repo with \texttt{git\_wrapper}, then the
+  milestones in doc 04.
+\item
+  Philosophy: \textbf{creative but realistic.} The book is where wild ideas live;
+  the code lands them as something real and verifiable. The author is eager to
+  start with code: first goal is one real sound, from \texttt{.nava} to the best
+  output the device allows.
+\item
+  \textbf{Indispensable requirement: infinite audio quality.} All audio the author
+  creates or edits must be resolution-independent (a function that can yield as
+  many points as wanted). Design everything with this in mind.
+\item
+  Linux only for now. The author wants multiplatform (Windows, Android) later:
+  keep that intent in mind but do not work on it yet.
+\item
+  Use \texttt{git\_wrapper} instead of plain \texttt{git} (\texttt{git\_wrapper\ commit\ "msg"}; it has
+  no \texttt{init}, so the repo was made with \texttt{git\ init}). \textbf{The repo is local only,
+  with no remote, by the author\textquotesingle s order: never push or add a remote.} Commits
+  carry no \texttt{Co-Authored-By} line (the wrapper strips them).
+\item
+  Build: \texttt{cmake\ -\/-preset\ linux-debug\ \&\&\ ninja\ -C\ build/linux\_debug\ check}.
+\item
+  Write documentation as \texttt{.tex} files (rendering is not needed).
+\item
+  Explain before doing anything big.
+\item
+  Think of a non-technical end user: ship a \texttt{.zst} package that works, with no
+  "run this with sudo" steps.
+\item
+  Everything is the author\textquotesingle s own work: no external libraries. The author\textquotesingle s
+  libraries in \texttt{../Matrix\_Player} and \texttt{../pureFrameworkLibs} may be read for
+  reference and modified. The book uses the author\textquotesingle s \texttt{apa7x} class in
+  \texttt{../latexApaSeveTemplate}.
+\item
+  Use CMake with Ninja. After CMake changes run \texttt{clangd-ready\ ensure} (the
+  author\textquotesingle s tool, in \texttt{../clangdReady}, on the PATH) so clangd gives no false
+  positives; \texttt{clangd-ready\ diagnose\ \textless{}file\textgreater{}} explains one.
+\item
+  Product code may be written now, but only following the approved design
+  (doc 04) and a written plan. Anything outside that design goes back to the
+  author first.
+\end{itemize}
+
+\end{document}
