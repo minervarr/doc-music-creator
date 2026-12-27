@@ -1,0 +1,70 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[margin=1.8cm]{geometry}\usepackage{fvextra}
+\title{MusicCreator: report of the split into src\_, doc\_ and test\_}\date{2026-12-25}
+\begin{document}\maketitle
+Historical record, in Spanish, as written that day: what was compared before and after, what passed, what was
+\textbf{not} tested and what was left to decide. Names and paths are those of that date and may have changed since.
+Lines about credentials and personal data were left out.
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\footnotesize]
+PRUEBA DE DIVISION musicAudioCreator (NAVA) -> src_MusicAudioCreator / doc_MusicAudioCreator / test_MusicAudioCreator   (2026-12-25)
+
+Origen: ~/code/minervarr/musicAudioCreator, SOLO lo rastreado por git (237 archivos, 2.4 MB; la carpeta pesa 22 GB por laboratorio/, salidas/, dist/, build/ y assets pdf ignorados: NO copiados).
+Linea base en copia git-archive: ~/pkg_t30/split/_scratch/orig_MusicAudioCreator. Originales no tocados. Repos: git init -b main, 1 commit "initial import" (git_wrapper, autor nava), sin remoto ni push.
+
+1. ARBOL Y CONTEOS
+src_MusicAudioCreator (75 ficheros, 700K) commit f9b28d4
+  CMakeLists.txt CMakePresets.json .gitignore LICENSE | include/nava/ (16, incl. nava_c.h) | src/ (26, incl. sin_precision/) |
+  instrumentos/{organo,piano,viola,sinte}/ (.cc/.hh, carpetas preciso/ y sin_precision/) | tools/nava/main.cc
+doc_MusicAudioCreator (59 ficheros, 1.4M) commit a2e15b8
+  CLAUDE.md (con cabecera "SPLIT LAYOUT" y tabla ruta vieja->nueva) | docs/ (42 .tex en total con los de raiz, manual/, 08_linea_de_tiempo/ con generar.py) |
+  cronologia.tex/.csv discrepancias.csv | archivo_retirado/ (8) | assets/README.tex reference/README.tex | tools/cierre.py
+test_MusicAudioCreator (105 ficheros, 5.5M con build/ ignorado de scratch) commit f2e9eb9
+  CMakeLists.txt (nuevo) .gitignore | tests/ (19 .cc + data/ 13) | examples/ (tono.nava, lacrimosa/ v1..v6 + versiones.lista) | assets/lacrimosa_andre.musicxml |
+  instrumentos/*/oraculo.py (4) | tools/{oraculo_*.py, modulador/, medidas/, transcripcion/, armonia/, versiones.py, fragmento.py, probar_matrix.py, empaquetar.py}
+Suma 75+59+103 = 237 = todo lo rastreado (+2 nuevos en test_). Nada anidado, sin submodulos, sin copias. No usa vk_compute ni otro motor (C++ estandar puro): no hay submodulos.
+
+2. CAMBIOS
+- src: CMakeLists sin el bloque de tests/check (los targets de bibliotecas nava_preciso, nava_muro, nava_sin_precision, nava y nava_tool quedan igual; como subproyecto sigue haciendo return() antes de nava_tool, asi AE_NAVA_DIR funciona como antes).
+- test: CMakeLists raiz nuevo: MAC_SRC_DIR (defecto ../src_MusicAudioCreator; FATAL_ERROR claro si falta, probado con -DMAC_SRC_DIR=/nonexistent) y MAC_DOC_DIR (defecto ../doc_MusicAudioCreator; solo WARNING, ningun test la necesita). add_subdirectory del programa, define nava_tool (mismo nombre) y los 19 nava_<t>_test con las mismas banderas; add_test con el mismo nombre que el target (el original NO tenia ctest, solo el target `check`). Debug por defecto.
+- test: muro_test.cc y fmath_test.cc leen src/ e instrumentos/ del programa: ahora usan -DNAVA_SRC_DIR (src_); NAVA_SOURCE_DIR pasa a ser test_ (tests/data, examples/, y build/ de trabajo de brava/comunidad/dsd, que el CMake crea). Unica edicion de .cc.
+- doc: solo la cabecera de CLAUDE.md. Scripts de tools/ y docs/ conservan rutas del monolito (no adaptados).
+
+3. CTEST / EJECUCION (Debug, Ninja -j4, mismo host). Linea base = ejecutar cada nava_*_test (equivale al target `check`); reparto = mismos ejecutables construidos desde test_. Los 19 corrieron con rc=0 en ambos; ninja: 76 pasos en ambos, 0 warnings.
+test            base    split
+muro            0 (0s)   0 (0s)
+instrumentos    0 (2s)   0 (2s)
+smoke           0        0
+rational        0        0
+parser          0        0
+render          0        0
+c_api           0        0
+examples        0 (1s)   0 (1s)
+synth           0 (3s)   0 (4s)
+dsd             0 (2995s) 0 (2992s)
+precision       0        0
+pcm_precise     0        0
+synth_dd        0        0
+reference       0 (2s)   0 (2s)
+reference_pcm   0 (2221s) 0 (2223s)
+sha256          0        0
+brava           0 (689s) 0 (701s)
+fmath           0 (15s)  0 (10s)
+comunidad       0 (476s) 0 (487s)
+Totales 19/19 vs 19/19, sin diferencias. Tiempos largos por correr los dos juegos a la vez y Debug. Una sola pasada completa (no 3): ningun test fue intermitente. Las ejecuciones vienen de un reinicio de sesion que mato un intento previo; se relanzaron enteras. Logs: _scratch/{orig,split}_*.log, orig_summary.txt, split_summary.txt.
+src solo: cmake -S src_MusicAudioCreator compila (38 pasos, incluye nava tool).
+Nota: dsd roza el timeout de 3000 s del lanzador en ambos; en ctest se fijo TIMEOUT 3600.
+
+4. AUDIO_ENGINE: cmake -S src_AudioEngine -DAE_NAVA_DIR=<src_MusicAudioCreator> configura sin errores y `ninja ae_nava` compila (38 pasos, libae_nava.a, con nava_preciso/nava_sin_precision en third_party/nava). src_AudioEngine NO modificado. Su test_ usa NAVA_EXAMPLE="${AE_NAVA_DIR}/examples/lacrimosa/v5-piano.nava": ahora esos ejemplos estan en test_MusicAudioCreator, no en src_ -> nava_decoder_test de test_AudioEngine necesita una ruta de ejemplo aparte (CAMBIO PENDIENTE en test_AudioEngine, p.ej. variable NAVA_EXAMPLES_DIR defecto ../test_MusicAudioCreator/examples).
+
+5. DOCS: manual (docs/manual/main.tex) compilado en copia privada con latexmk -lualatex: rc=0, main.pdf 19 paginas. No se compilo el original aparte: los .tex no se tocaron (solo CLAUDE.md, que no es LaTeX). latexmkrc/clase apa7x sin tocar.
+
+7. DECISIONES A CONFIRMAR / NO CLASIFICADO
+ a) tools/empaquetar.py (empaqueta .tar.zst con binario+ejemplos+manual) va a test_ por necesitar ejemplos y docs; podria ir a src_ si se considera empaquetado. Sus rutas y las de tools/versiones.py, probar_matrix.py, cierre.py asumen el monolito: no funcionan tal cual en el reparto.
+ b) instrumentos/*/oraculo.py (oraculos Python) en test_; tools/medidas/*.cc (benchmarks manuales, no registrados) en test_.
+ c) assets/lacrimosa_andre.musicxml (dato de prueba) en test_; CMakePresets.json en src_ (binaryDir ${sourceDir}/build).
+ d) LICENSE existe y va en src_ (no se inventa).
+ e) Los tests escriben temporales en test_MusicAudioCreator/build/ (ignorado por git); en una pasada interrumpida quedaron test_brava_*/test_comunidad_* alli (ignorados).
+ f) Cambios en consumidores: audio_engine (AE_NAVA_DIR -> src_MusicAudioCreator, y ruta de ejemplos en su test, ver 4); Matrix_Player/probar_matrix.py (rutas).
+
+\end{Verbatim}
+\end{document}
